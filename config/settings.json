@@ -1,5 +1,3 @@
-Settings.json
-
 {
   "device": {
     "device_id": "cam001"
@@ -28,7 +26,7 @@ Settings.json
     "hef_path": "models/VANGUARD.hef",
     "nms_config_path": "models/nms_layer_config.json",
     "labels_path": "config/labels.json",
-    "confidence_threshold": 0.55,
+    "confidence_threshold": 0.28,
     "iou_threshold": 0.45
   },
   "database": {
@@ -55,12 +53,12 @@ Settings.json
     "fallback_center_distance_threshold": 0.18,
     "fallback_size_similarity": 0.4,
 
-    "recent_event_suppression_seconds": 3.0,
-    "recent_event_distance_threshold": 0.2,
+    "recent_event_suppression_seconds": 1.5,
+    "recent_event_distance_threshold": 0.15,
     "recent_event_size_similarity": 0.45,
 
     "min_overlap_ratio": 0.08,
-    "near_distance_threshold": 0.15,
+    "near_distance_threshold": 0.12,
 
     "motorcycle_label": "motorcycle",
     "excluded_vehicle_labels": [

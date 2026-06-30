@@ -45,6 +45,28 @@ add_hailo_module_paths()
 
 from detection.detection_pipeline import GStreamerDetectionApp
 from gstreamer.gstreamer_app import app_callback_class
+import re
+
+# --- MONKEY PATCH TO DISABLE HAILO TRACKER ---
+# Since the TAPPAS CLI doesn't support --disable-tracker, we dynamically intercept 
+# the pipeline string generation and replace the tracker with a pass-through 'identity' element.
+if hasattr(GStreamerDetectionApp, 'get_pipeline_string'):
+    _orig_get_pipeline = GStreamerDetectionApp.get_pipeline_string
+    def _patched_get_pipeline(self):
+        p_str = _orig_get_pipeline(self)
+        p_str = re.sub(r'hailotracker\b[^!]*!', 'identity !', p_str)
+        print("[SYSTEM] Patched GStreamer pipeline to remove broken hailotracker.")
+        return p_str
+    GStreamerDetectionApp.get_pipeline_string = _patched_get_pipeline
+elif hasattr(GStreamerDetectionApp, '_get_pipeline_string'):
+    _orig_get_pipeline = GStreamerDetectionApp._get_pipeline_string
+    def _patched_get_pipeline(self):
+        p_str = _orig_get_pipeline(self)
+        p_str = re.sub(r'hailotracker\b[^!]*!', 'identity !', p_str)
+        print("[SYSTEM] Patched GStreamer pipeline to remove broken hailotracker.")
+        return p_str
+    GStreamerDetectionApp._get_pipeline_string = _patched_get_pipeline
+# ---------------------------------------------
 
 from src.database import initialize_database, update_device_telemetry
 from src.pipeline import VanguardPipeline
@@ -81,6 +103,7 @@ def configure_hailo_arguments(settings):
             "--arch",
             "hailo8l",
             "--show-fps",
+            "--disable-sync",
         ]
     )
 

@@ -108,6 +108,7 @@ class VanguardPipeline:
             confidence = detection.get_confidence()
 
             if confidence < self.confidence_threshold:
+                roi.remove_object(detection)
                 continue
 
             detection_data = {
@@ -115,12 +116,15 @@ class VanguardPipeline:
                 "confidence": confidence,
                 "bbox": self.get_bbox(detection),
                 "track_id": self.get_track_id(detection),
+                "hailo_obj": detection,
             }
 
             if label == self.motorcycle_label or label in self.excluded_vehicle_labels:
                 vehicles.append(detection_data)
             elif label in self.violation_rider_labels or label in self.compliant_rider_labels:
                 rider_statuses.append(detection_data)
+            else:
+                roi.remove_object(detection)
 
         if vehicles or rider_statuses:
             self.debug_log(
@@ -128,6 +132,17 @@ class VanguardPipeline:
                 f"vehicles={[vehicle['label'] for vehicle in vehicles]} | "
                 f"rider_statuses={[rider['label'] for rider in rider_statuses]}"
             )
+
+        # Erase floating riders (like pedestrians) from the video feed if they don't belong to a vehicle
+        for rider in rider_statuses:
+            is_valid_rider = False
+            for vehicle in vehicles:
+                if self.boxes_overlap_or_near(rider["bbox"], vehicle["bbox"]):
+                    is_valid_rider = True
+                    break
+            
+            if not is_valid_rider:
+                roi.remove_object(rider["hailo_obj"])
 
         for vehicle in vehicles:
             self.evaluate_vehicle(vehicle, rider_statuses)
