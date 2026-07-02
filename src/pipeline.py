@@ -107,9 +107,17 @@ class VanguardPipeline:
             label = detection.get_label()
             confidence = detection.get_confidence()
 
-            if confidence < self.confidence_threshold:
+            # --- NEW: Class-Specific Confidence Thresholds ---
+            # Enforce a strict 55% threshold for violations to stop false alarms.
+            # Motorcycles and compliant riders keep the forgiving 28% threshold for stable tracking.
+            if label in self.violation_rider_labels:
+                if confidence < 0.55:
+                    roi.remove_object(detection)
+                    continue
+            elif confidence < self.confidence_threshold:
                 roi.remove_object(detection)
                 continue
+            # -------------------------------------------------
 
             detection_data = {
                 "label": label,

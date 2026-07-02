@@ -49,16 +49,16 @@
     "duplicate_cooldown_seconds": 30,
     "object_memory_seconds": 60,
 
-    "fallback_iou_threshold": 0.12,
-    "fallback_center_distance_threshold": 0.18,
-    "fallback_size_similarity": 0.4,
+    "fallback_iou_threshold": 0.05,
+    "fallback_center_distance_threshold": 0.25,
+    "fallback_size_similarity": 0.15,
 
-    "recent_event_suppression_seconds": 1.5,
-    "recent_event_distance_threshold": 0.15,
-    "recent_event_size_similarity": 0.45,
+    "recent_event_suppression_seconds": 2.5,
+    "recent_event_distance_threshold": 0.20,
+    "recent_event_size_similarity": 0.15,
 
-    "min_overlap_ratio": 0.08,
-    "near_distance_threshold": 0.12,
+    "min_overlap_ratio": 0.02,
+    "near_distance_threshold": 0.0,
 
     "motorcycle_label": "motorcycle",
     "excluded_vehicle_labels": [
